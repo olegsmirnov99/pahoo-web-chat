@@ -1,11 +1,12 @@
-# Название проекта
+# Мессенджер Paho
 
 Описание проекта
 
 # Список участников
 
-*(добавьте сюда список участников с кликабельными ссылками на профили)*
+1. [Роман Голощапов](https://gitflic.ru/user/wandithat)
+2. [Пётр Матвейчук](https://gitflic.ru/user/sunkanssas)
+3. [Олег Афонькин](https://gitflic.ru/user/cxzivioeq)
+4. [Владислав Киреев](https://gitflic.ru/user/gwynbleid)
+5. [Олег Смирнов](https://gitflic.ru/user/olezhesmr)
 
-1. [Вася Пупкин](https://gitflic.ru/user/‹профиль›)
-2. [Вася Пупкин](https://gitflic.ru/user/‹профиль›)
-3. …
