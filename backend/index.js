@@ -1,8 +1,16 @@
 const express = require('express');
+const cors = require('cors'); //нужен для работы с React
+
 const app = express();
 const PORT = 1111;
 // Временный костыль, который надо будет заменить как сделаем БД.
 const users = [];
+
+app.use(cors({
+  origin: 'http://localhost:3000',
+  credentials: true
+}));
+
 app.use(express.json());
 // GET /
 app.get('/', (req, res) => {
