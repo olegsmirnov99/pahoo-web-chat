@@ -10,25 +10,19 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     try {
-      const response = await apiMethods.login({ username, password })
-      // Сохраняем токен для будущих запросов
-      localStorage.setItem('token', response.data.token)
-      localStorage.setItem('isAuthenticated', 'true')
-      setIsAuthenticated(true)
-      // Устанавливаем заголовок авторизации
-      api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
-      return true
+      const response = await apiMethods.login({ username, password });
+      localStorage.setItem('token', response.data.token);
+      setIsAuthenticated(true);
+      return true;
     } catch (error) {
-      console.error('Login error:', error.message)
-      return false
+      console.error('Login error:', error.message);
+      return false;
     }
   };
 
   const logout = () => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('isAuthenticated')
-    setIsAuthenticated(false)
-    delete api.defaults.headers.common['Authorization'];
+    localStorage.removeItem('token');
+    setIsAuthenticated(false);
   };
 
   // Добавляем перехватчик для авторизации

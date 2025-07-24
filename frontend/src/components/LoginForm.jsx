@@ -24,7 +24,7 @@ const LoginForm = () => {
               setError('Неверный логин или пароль')
             }
         } catch (error) {
-          setError('Ошибка подключения к серверу')
+          setError(error.response?.data?.error || 'Ошибка подключения к серверу');
         } finally {
           setIsLoading(false)
         }

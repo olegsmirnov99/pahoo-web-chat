@@ -6,10 +6,10 @@ import RegisterPage from './pages/RegisterPage'
 import ChatsPage from './pages/ChatsPage'
 
 const PrivateRoute = ({ children }) => {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, isLoading } = useAuth()
+  if (isLoading) return <div>Loading...</div>
   return isAuthenticated ? children : <Navigate to="/login" />
-}
-
+};
 function App() {
   return (
     <AuthProvider>
@@ -24,6 +24,14 @@ function App() {
                 <ChatsPage />
               </PrivateRoute>
             } 
+          />
+          <Route 
+            path="/profile"
+            element={
+              <PrivateRoute>
+                <ProfilePage />
+              </PrivateRoute>
+            }
           />
           <Route path="*" element={<Navigate to="/login" />} />
         </Routes>

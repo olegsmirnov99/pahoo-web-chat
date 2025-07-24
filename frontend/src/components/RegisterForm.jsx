@@ -5,9 +5,6 @@ import { apiMethods } from '../services/api'
 
 const RegisterForm = () => {
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
     username: '',
     password: '',
     confirmPassword: ''
@@ -29,37 +26,21 @@ const RegisterForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     
-    // 1. Проверка паролей
     if (formData.password !== formData.confirmPassword) {
       alert('Пароли не совпадают')
-      return
+      return;
     }
 
-    // 2. Проверка условий
-    if (!agreeTerms) {
-      alert('Вы должны принять условия использования')
-      return
-    }
-
-    // 3. Регистрация через API
     try {
       await apiMethods.register({
         username: formData.username,
         password: formData.password
       })
 
-      // 4. Автоматический вход после регистрации
       const loginSuccess = await login(formData.username, formData.password)
-
-      if (loginSuccess) {
-        navigate('/chats')
-      } else {
-        setError('Не удалось войти после регистрации')
-      }
+      if (loginSuccess) navigate('/chats')
     } catch (error) {
       alert('Ошибка регистрации: ' + error.message)
-    } finally {
-      setIsLoading(false)
     }
   }
 

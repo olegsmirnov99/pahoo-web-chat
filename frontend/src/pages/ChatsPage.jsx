@@ -1,10 +1,17 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import ChatList from '../components/ChatList'
 import ChatWindow from '../components/ChatWindow'
 import Layout from '../components/Layout'
+import { useAuth } from '../context/AuthContext';
 
 const ChatsPage = () => {
   const [activeChat, setActiveChat] = useState(null)
+  const { isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!isAuthenticated) navigate('/login')
+  }, [isAuthenticated])
 
   return (
     <Layout showLogo={false}>

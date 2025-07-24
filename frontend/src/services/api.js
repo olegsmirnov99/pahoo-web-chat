@@ -3,11 +3,19 @@ import axios from 'axios';
 // Создаем экземпляр Axios с базовыми настройками
 const api = axios.create({
   // Пока что без .env
-  baseURL: 'http://localhost:1111',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:1111',
   timeout: 5000,
   headers: {
     'Content-Type': 'application/json'
   }
+});
+
+api.interceptors.request.use(config => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 // Добавляем перехватчик для автоматической обработки ошибок
@@ -33,12 +41,7 @@ api.interceptors.response.use(
 export default api;
 
 export const apiMethods = {
-  checkServerStatus: () => api.get('/'),
-  register: (userData) => api.post('/register', {
-    username: userData.username,
-    password: userData.password
-  }),
-  login: (credentials) => api.post('/login', credentials),
-  getChats: () => api.get('/chats'),
-  sendMessage: (message) => api.post('/messages', message)
+  register: (userData) => api.post('/api/auth/register', userData),
+  login: (credentials) => api.post('/api/auth/login', credentials),
+  getProfile: () => api.get('/api/profile/me'),
 };
