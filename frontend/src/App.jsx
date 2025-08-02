@@ -6,10 +6,15 @@ import RegisterPage from './pages/RegisterPage'
 import ChatsPage from './pages/ChatsPage'
 
 const PrivateRoute = ({ children }) => {
-  const { isAuthenticated, isLoading } = useAuth()
-  if (isLoading) return <div>Loading...</div>
-  return isAuthenticated ? children : <Navigate to="/login" />
-};
+  const { isAuthenticated, user } = useAuth()
+  
+  if (!isAuthenticated) {
+    return <Navigate to="/login" />
+  }
+  
+  return React.cloneElement(children, { user })
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -24,14 +29,6 @@ function App() {
                 <ChatsPage />
               </PrivateRoute>
             } 
-          />
-          <Route 
-            path="/profile"
-            element={
-              <PrivateRoute>
-                <ProfilePage />
-              </PrivateRoute>
-            }
           />
           <Route path="*" element={<Navigate to="/login" />} />
         </Routes>

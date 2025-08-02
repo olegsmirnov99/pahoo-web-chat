@@ -8,20 +8,29 @@ export const AuthProvider = ({ children }) => {
     localStorage.getItem('isAuthenticated') === 'true'
   )
 
-  const login = async (username, password) => {
+  const login = async (identifier, password) => {
+    console.log('[AUTH] Попытка входа:', { identifier });
     try {
-      const response = await apiMethods.login({ username, password });
-      localStorage.setItem('token', response.data.token);
-      setIsAuthenticated(true);
-      return true;
+      const response = await apiMethods.login({ identifier, password });
+      console.log('[AUTH] Ответ сервера:', response.data);
+      
+      if (response.data.token) {
+        console.log('[AUTH] Токен получен');
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('isAuthenticated', 'true');
+        setIsAuthenticated(true);
+        return true;
+      }
+      return false;
     } catch (error) {
-      console.error('Login error:', error.message);
+      console.error('Login error:', error);
       return false;
     }
   };
 
   const logout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('isAuthenticated');
     setIsAuthenticated(false);
   };
 

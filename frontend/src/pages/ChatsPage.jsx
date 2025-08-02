@@ -3,6 +3,7 @@ import ChatList from '../components/ChatList'
 import ChatWindow from '../components/ChatWindow'
 import Layout from '../components/Layout'
 import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 const ChatsPage = () => {
   const [activeChat, setActiveChat] = useState(null)
@@ -11,7 +12,7 @@ const ChatsPage = () => {
 
   useEffect(() => {
     if (!isAuthenticated) navigate('/login')
-  }, [isAuthenticated])
+  }, [isAuthenticated, navigate])
 
   return (
     <Layout showLogo={false}>

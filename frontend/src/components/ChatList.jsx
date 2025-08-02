@@ -14,7 +14,7 @@ const ChatList = ({ activeChat, setActiveChat }) => {
     }, [])
 
     const filteredChats = chats.filter(chat => 
-        chat.name.toLowerCase().includes(search.toLowerCase)
+        chat.name.toLowerCase().includes(search.toLowerCase())
     )
 
     return (

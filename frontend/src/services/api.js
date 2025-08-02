@@ -12,6 +12,7 @@ const api = axios.create({
 
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('token');
+  console.log('Отправка запроса:', config.method, config.url, config.data);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -20,8 +21,12 @@ api.interceptors.request.use(config => {
 
 // Добавляем перехватчик для автоматической обработки ошибок
 api.interceptors.response.use(
-  response => response,
+  response => {
+    console.log('Response:', response.data);
+    return response;
+  },
   error => {
+    console.error('Ошибка запроса:', error);
     if (error.response) {
       // Сервер ответил с кодом ошибки
       return Promise.reject({
@@ -41,7 +46,7 @@ api.interceptors.response.use(
 export default api;
 
 export const apiMethods = {
-  register: (userData) => api.post('/api/auth/register', userData),
-  login: (credentials) => api.post('/api/auth/login', credentials),
-  getProfile: () => api.get('/api/profile/me'),
+  register: (userData) => api.post('/register', userData),
+  login: (credentials) => api.post('/login', credentials),
+  getProfile: () => api.get('/profile/me'),
 };

@@ -5,6 +5,9 @@ import { apiMethods } from '../services/api'
 
 const RegisterForm = () => {
   const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
     username: '',
     password: '',
     confirmPassword: ''
@@ -25,22 +28,56 @@ const RegisterForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setError('');
+    setIsLoading(true);
+
+    console.log('[FRONT] Отправка данных регистрации', {
+      username: formData.username,
+      email: formData.email,
+      password: formData.password ? '***' : 'MISSING'
+    });
     
+    // 1. Проверка паролей
     if (formData.password !== formData.confirmPassword) {
       alert('Пароли не совпадают')
-      return;
+      return
     }
-
+    // 2. Проверка условий
+    if (!agreeTerms) {
+      alert('Вы должны принять условия использования')
+      return
+    }
+    // 3. Регистрация через API
     try {
-      await apiMethods.register({
+      const registerResponse = await apiMethods.register({
         username: formData.username,
+        email: formData.email,
         password: formData.password
       })
 
+      console.log('[FRONT] Успешная регистрация:', registerResponse.data);
+
+      // 4. Автоматический вход после регистрации
       const loginSuccess = await login(formData.username, formData.password)
-      if (loginSuccess) navigate('/chats')
+
+      await new Promise(resolve => setTimeout(resolve, 100))
+
+      if (loginSuccess) {
+        navigate('/chats')
+      } else {
+        setError('Не удалось войти после регистрации')
+      }
     } catch (error) {
+      console.error('[FRONT] Ошибка регистрации:', {
+        message: error.message,
+        response: error.response ? {
+          status: error.response.status,
+          data: error.response.data
+        } : 'No response'
+      });
       alert('Ошибка регистрации: ' + error.message)
+    } finally {
+      setIsLoading(false)
     }
   }
 

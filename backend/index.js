@@ -1,10 +1,13 @@
 const express = require('express');
-const cors = require('cors'); //нужен для работы с React
+const cors = require('cors');
+const { sequelize } = require('./models'); // Импортируем из моделей
+const authController = require('./controllers/auth');
+const { validateRegister, validateLogin } = require('./middleware/validation');
+const profileRouter = require('./routes/profile');
+const authMiddleware = require('./middleware/auth');
 
 const app = express();
-const PORT = 1111;
-// Временный костыль, который надо будет заменить как сделаем БД.
-const users = [];
+const PORT = process.env.PORT || 1111;
 
 app.use(cors({
   origin: 'http://localhost:3000',
@@ -12,30 +15,26 @@ app.use(cors({
 }));
 
 app.use(express.json());
-// GET /
+
+// Проверка подключения к БД
+sequelize.authenticate()
+  .then(() => console.log('БД подключена'))
+  .catch(err => console.error('Ошибка БД:', err));
+
+// Синхронизация моделей с БД
+sequelize.sync({ alter: true })
+  .then(() => console.log('Таблицы синхронизированы'))
+  .catch(console.error);
+
+// Маршруты
+app.post('/register', validateRegister, authController.register);
+app.post('/login', validateLogin, authController.login);
+app.use('/profile', authMiddleware, profileRouter); // Защищенный маршрут
+
 app.get('/', (req, res) => {
   res.json({ status: "OK" });
 });
-// POST /register
-app.post('/register', (req, res) => {
-  const { username, password } = req.body;
-  if (!username || !password) {
-    return res.status(400).json({ message: "Необходимо указать имя пользователя и пароль." });
-  }
-  // Добавить проверку на дубликаты в БД.
-  users.push({ username, password });
-  res.status(201).json({ message: "Пользователь успешно зарегистрирован." });
-});
-// POST /login
-app.post('/login', (req, res) => {
-  const { username, password } = req.body;
-  const user = users.find(u => u.username === username && u.password === password);
-  if (!user) {
-    return res.status(401).json({ message: "Неверное имя пользователя или пароль." });
-  }
-  res.json({ token: "test" });
-});
-// Запуск.
+
 app.listen(PORT, () => {
-  console.log(`Сервак запущен на http://localhost:${PORT}`);
+  console.log(`Сервер запущен на http://localhost:${PORT}`);
 });
