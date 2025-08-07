@@ -41,7 +41,7 @@ const messages = new Map([
   ]]
 ]);
 
-// Валидация сообщений
+// Валидация сообщений(потом убрать отсюда)
 const validateMessage = (req, res, next) => {
   const { text } = req.body;
   if (!text || text.trim().length === 0) {
@@ -163,7 +163,7 @@ app.get('/', (req, res) => {
     }
   });
 });
-
+//Вообще не очень нужно но оставлю
 app.use((req, res) => {
   res.status(404).json({ error: 'Маршрут не найден' });
 });
