@@ -1,13 +1,12 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { sequelize, Chat, Message, User, ChatUser } = require('./models');
+const { sequelize } = require('./models');
 const authController = require('./controllers/auth');
 const { validateRegister, validateLogin } = require('./middleware/validation');
 const authMiddleware = require('./middleware/auth');
-const chatRouter = require('./routes/chats'); // Импорт нового роутера чатов
+const chatRouter = require('./routes/chats');
 const profileRouter = require('./routes/profile');
-const { Op } = require('sequelize');
 
 const app = express();
 const PORT = process.env.PORT || 1111;
@@ -29,25 +28,13 @@ sequelize.sync({ alter: true })
   .then(() => console.log('Модели синхронизированы'))
   .catch(err => console.error('Ошибка синхронизации моделей:', err));
 
-// Валидация сообщений
-const validateMessage = (req, res, next) => {
-  const { content } = req.body; // Изменил text на content для соответствия БД
-  if (!content || content.trim().length === 0) {
-    return res.status(400).json({ error: 'Текст сообщения обязателен' });
-  }
-  if (content.length > 1000) {
-    return res.status(400).json({ error: 'Сообщение слишком длинное (макс. 1000 символов)' });
-  }
-  next();
-};
-
 // Маршруты аутентификации
 app.post('/register', validateRegister, authController.register);
 app.post('/login', validateLogin, authController.login);
-app.use('/profile', authMiddleware, profileRouter);
 
-// Подключение роутера чатов
+// Подключение роутеров
 app.use('/chats', authMiddleware, chatRouter);
+app.use('/profile', authMiddleware, profileRouter);
 
 // Базовый эндпоинт
 app.get('/', (req, res) => {
@@ -56,12 +43,11 @@ app.get('/', (req, res) => {
     endpoints: {
       auth: ['POST /register', 'POST /login'],
       chats: [
-        'GET /chats',
-        'GET /chats/:id/messages',
-        'POST /chats/:id/messages',
         'POST /chats',
-        'GET /chats/:id/search'
-      ]
+        'GET /chats/:chatId/messages',
+        'GET /chats/:chatId/search'
+      ],
+      profile: ['GET /profile/me']
     }
   });
 });
