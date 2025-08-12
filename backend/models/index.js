@@ -1,6 +1,5 @@
 require('dotenv').config();
-const { Sequelize } = require('sequelize');
-const User = require('./User');
+const { Sequelize, DataTypes } = require('sequelize');
 
 const sequelize = new Sequelize(
   process.env.DB_NAME,
@@ -10,20 +9,32 @@ const sequelize = new Sequelize(
     host: process.env.DB_HOST,
     port: process.env.DB_PORT || 5432,
     dialect: 'postgres',
-    logging: false
+    logging: false,
   }
 );
 
+// Импорт моделей
+const User = require('./User')(sequelize, DataTypes);
+const Chat = require('./Chat')(sequelize, DataTypes);
+const Message = require('./Message')(sequelize, DataTypes);
+const ChatUser = require('./ChatUser')(sequelize, DataTypes);
+
+// Сбор всех моделей в объект
 const models = {
-  User: User(sequelize)
+  User,
+  Chat,
+  Message,
+  ChatUser,
 };
 
-// Связи моделей (если будут)
+// Установка связей
 Object.values(models).forEach(model => {
-  if (model.associate) model.associate(models);
+  if (model.associate) {
+    model.associate(models);
+  }
 });
 
 module.exports = {
   sequelize,
-  ...models
+  ...models,
 };

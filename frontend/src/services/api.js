@@ -2,7 +2,6 @@ import axios from 'axios';
 
 // Создаем экземпляр Axios с базовыми настройками
 const api = axios.create({
-  // Пока что без .env
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:1111',
   timeout: 5000,
   headers: {
@@ -49,4 +48,8 @@ export const apiMethods = {
   register: (userData) => api.post('/register', userData),
   login: (credentials) => api.post('/login', credentials),
   getProfile: () => api.get('/profile/me'),
+  getChats: () => api.get('/chats'),
+  createChat: (chatData) => api.post('/chats', chatData),
+  getMessages: (chatId) => api.get(`/chats/${chatId}/messages`),
+  sendMessage: (chatId, content) => api.post(`/chats/${chatId}/messages`, { content })
 };

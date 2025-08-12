@@ -1,38 +1,35 @@
 import { useState, useEffect } from 'react'
+import { apiMethods } from '../services/api'
 
 const useChat = (activeChat) => {
   const [messages, setMessages] = useState([])
+  const [loading, setLoading] = useState(false)
 
+  // Загружаем историю при смене чата
   useEffect(() => {
-    if (activeChat) {
-      // Загрузка сообщений для активного чата
-      setMessages([])
-    }
-  }, [activeChat])
-
-  const sendMessage = (text) => {
     if (!activeChat) return
 
-    const newMessage = {
-      text,
-      sender: 'user',
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    setLoading(true)
+    apiMethods.getMessages(activeChat.id)
+      .then(res => setMessages(res.data))
+      .catch(err => console.error('Ошибка загрузки сообщений:', err))
+      .finally(() => setLoading(false))
+  }, [activeChat])
+
+  // Отправка сообщения
+  const sendMessage = async (text) => {
+    if (!activeChat || !text.trim()) return
+
+    try {
+      const res = await apiMethods.sendMessage(activeChat.id, text)
+      // Добавляем отправленное сообщение в список
+      setMessages(prev => [...prev, res.data])
+    } catch (err) {
+      console.error('Ошибка отправки сообщения:', err)
     }
-
-    setMessages(prev => [...prev, newMessage])
-
-    // Автоматический ответ
-    setTimeout(() => {
-      const reply = {
-        text: `Это автоматический ответ. Ваше сообщение было: "${text}"`,
-        sender: 'bot',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      }
-      setMessages(prev => [...prev, reply])
-    }, 1000)
   }
 
-  return { messages, sendMessage }
+  return { messages, sendMessage, loading }
 }
 
 export default useChat

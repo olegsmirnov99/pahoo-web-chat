@@ -1,16 +1,14 @@
 import React, { useState, useEffect } from "react"
+import { apiMethods } from '../services/api'
 
 const ChatList = ({ activeChat, setActiveChat }) => {
     const [chats, setChats] = useState([])
     const [search, setSearch] = useState('')
 
     useEffect(() => {
-    // Заглушка для демонстрации
-    const demoChats = [
-        { id: 1, name: "John Doe", lastMessage: "Привет! Как дела?" },
-        { id: 2, name: "Jane Smith", lastMessage: "Когда встретимся?" },
-    ]
-    setChats(demoChats)
+      apiMethods.getChats()
+        .then(res => setChats(res.data))
+        .catch(err => console.error(err))
     }, [])
 
     const filteredChats = chats.filter(chat => 
