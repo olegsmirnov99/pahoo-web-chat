@@ -1,40 +1,69 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { sequelize } = require('./models'); // Импортируем из моделей
+const { sequelize } = require('./models');
 const authController = require('./controllers/auth');
 const { validateRegister, validateLogin } = require('./middleware/validation');
-const profileRouter = require('./routes/profile');
 const authMiddleware = require('./middleware/auth');
+const chatRouter = require('./routes/chats');
+const profileRouter = require('./routes/profile');
 
 const app = express();
 const PORT = process.env.PORT || 1111;
 
+// Middleware
 app.use(cors({
   origin: 'http://localhost:3000',
   credentials: true
 }));
-
 app.use(express.json());
 
-// Проверка подключения к БД
+// Подключение к БД
 sequelize.authenticate()
-  .then(() => console.log('БД подключена'))
-  .catch(err => console.error('Ошибка БД:', err));
+  .then(() => console.log('БД подключена успешно'))
+  .catch(err => console.error('Ошибка подключения к БД:', err));
 
-// Синхронизация моделей с БД
+// Синхронизация моделей
 sequelize.sync({ alter: true })
-  .then(() => console.log('Таблицы синхронизированы'))
-  .catch(console.error);
+  .then(() => console.log('Модели синхронизированы'))
+  .catch(err => console.error('Ошибка синхронизации моделей:', err));
 
-// Маршруты
+// Маршруты аутентификации
 app.post('/register', validateRegister, authController.register);
 app.post('/login', validateLogin, authController.login);
-app.use('/profile', authMiddleware, profileRouter); // Защищенный маршрут
 
+// Подключение роутеров
+app.use('/chats', authMiddleware, chatRouter);
+app.use('/profile', authMiddleware, profileRouter);
+
+// Базовый эндпоинт
 app.get('/', (req, res) => {
-  res.json({ status: "OK" });
+  res.json({
+    status: "OK",
+    endpoints: {
+      auth: ['POST /register', 'POST /login'],
+      chats: [
+        'POST /chats',
+        'GET /chats/:chatId/messages',
+        'GET /chats/:chatId/search'
+      ],
+      profile: ['GET /profile/me']
+    }
+  });
 });
 
+// Обработка 404
+app.use((req, res) => {
+  res.status(404).json({ error: 'Маршрут не найден' });
+});
+
+// Обработка ошибок
+app.use((err, req, res, next) => {
+  console.error('Ошибка сервера:', err);
+  res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+});
+
+// Запуск сервера
 app.listen(PORT, () => {
   console.log(`Сервер запущен на http://localhost:${PORT}`);
 });
