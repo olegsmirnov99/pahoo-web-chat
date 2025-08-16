@@ -9,6 +9,7 @@ const authMiddleware = require('./middleware/auth');
 const app = express();
 const PORT = process.env.PORT || 1111;
 
+
 app.use(cors({
   origin: 'http://localhost:3000',
   credentials: true

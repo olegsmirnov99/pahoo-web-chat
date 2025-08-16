@@ -25,11 +25,11 @@ const ChatWindow = ({ activeChat }) => {
   return (
     <main className="chat-window">
       <div id="messages">
-        {messages.length === 0 && !activeChat ? (
+        {messages.length === 0 && activeChat ? (
           <div className="empty-state">
             <i className='bx bx-chat'></i>
-            <h3>Выберите чат</h3>
-            <p>Выберите чат из списка слева или начните новый разговор</p>
+            <h3>Новый чат с {activeChat.name}</h3>
+            <p>Напишите первое сообщение</p>
           </div>
         ) : (
           messages.map((msg, index) => (
