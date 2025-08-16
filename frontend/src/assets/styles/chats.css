@@ -263,3 +263,29 @@ body {
         max-width: 85%;
     }
 }
+
+
+/* стили для кнопки добавления */
+.add-chat-btn {
+    background: #333 !important;
+    color: white !important;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+}
+
+.add-chat-btn:hover {
+    background: #555 !important;
+}
+
+@media (max-width: 768px) {
+    .modal-content {
+        width: 90% !important;
+    }
+}
