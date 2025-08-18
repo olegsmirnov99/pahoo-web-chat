@@ -1,0 +1,10 @@
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Установим зависимости
+COPY package*.json ./
+RUN npm install
+
+# Монтировать будем локальный код (hot reload)
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "1111"]
