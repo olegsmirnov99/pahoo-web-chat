@@ -265,10 +265,11 @@ body {
 }
 
 
-/* стили для кнопки добавления */
+
+/* Стили для кнопки добавления */
 .add-chat-btn {
-    background: #333 !important;
-    color: white !important;
+    background: #333;
+    color: white;
     border: none;
     border-radius: 50%;
     width: 36px;
@@ -281,7 +282,7 @@ body {
 }
 
 .add-chat-btn:hover {
-    background: #555 !important;
+    background: #555;
 }
 
 @media (max-width: 768px) {

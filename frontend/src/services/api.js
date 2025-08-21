@@ -27,20 +27,17 @@ api.interceptors.response.use(
   error => {
     console.error('Ошибка запроса:', error);
     if (error.response) {
-      // Сервер ответил с кодом ошибки
       return Promise.reject({
         message: error.response.data.message || 'Ошибка сервера',
         status: error.response.status
       });
     } else if (error.request) {
-      // Запрос был сделан, но ответ не получен
       return Promise.reject({ message: 'Нет ответа от сервера' })
     } else {
-      // Ошибка при настройке запроса
       return Promise.reject({ message: 'Ошибка настройки запроса' })
     }
   }
-)
+);
 
 export default api;
 
@@ -48,8 +45,13 @@ export const apiMethods = {
   register: (userData) => api.post('/register', userData),
   login: (credentials) => api.post('/login', credentials),
   getProfile: () => api.get('/profile/me'),
+
   getChats: () => api.get('/chats'),
   createChat: (chatData) => api.post('/chats', chatData),
+  getOrCreateChat: (userId) => api.post('/chats/with', { userId }),
+
   getMessages: (chatId) => api.get(`/chats/${chatId}/messages`),
-  sendMessage: (chatId, content) => api.post(`/chats/${chatId}/messages`, { content })
+  sendMessage: (chatId, content) => api.post(`/chats/${chatId}/messages`, { content }),
+
+  getUsers: () => api.get('/users'),
 };

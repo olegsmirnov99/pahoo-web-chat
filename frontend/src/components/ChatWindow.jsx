@@ -7,12 +7,8 @@ const ChatWindow = ({ activeChat }) => {
   const messagesEndRef = useRef(null)
 
   useEffect(() => {
-    scrollToBottom()
-  }, [messages])
-
-  const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }
+  }, [messages])
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -25,7 +21,7 @@ const ChatWindow = ({ activeChat }) => {
   return (
     <main className="chat-window">
       <div id="messages">
-        {messages.length === 0 && !activeChat ? (
+        {messages.length === 0 && activeChat ? (
           <div className="empty-state">
             <i className='bx bx-chat'></i>
             <h3>Новый чат с {activeChat.name}</h3>
@@ -33,8 +29,8 @@ const ChatWindow = ({ activeChat }) => {
           </div>
         ) : (
           messages.map((msg, index) => (
-            <div 
-              key={index} 
+            <div
+              key={index}
               className={`message ${msg.sender === 'user' ? 'outgoing' : 'incoming'}`}
             >
               {msg.text}
@@ -44,18 +40,20 @@ const ChatWindow = ({ activeChat }) => {
         )}
         <div ref={messagesEndRef} />
       </div>
-      
+
       <form id="messageForm" onSubmit={handleSubmit}>
-        <input 
-          type="text" 
-          id="messageInput" 
-          placeholder="Введите сообщение..." 
+        <input
+          type="text"
+          id="messageInput"
+          placeholder="Введите сообщение..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           disabled={!activeChat}
-          required 
+          required
         />
-        <button type="submit" disabled={!activeChat || !message.trim()}>Отправить</button>
+        <button type="submit" disabled={!activeChat || !message.trim()}>
+          Отправить
+        </button>
       </form>
     </main>
   )
