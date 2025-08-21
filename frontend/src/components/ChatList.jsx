@@ -27,7 +27,6 @@ const ChatList = ({ activeChat, setActiveChat }) => {
       }
 
       // иначе — создаём или получаем с бэка
-      // сделай у себя такой метод/маршрут: POST /chats/with { userId }
       const { data: chat } = await apiMethods.getOrCreateChat(user.id)
 
       setChats(prev => {
