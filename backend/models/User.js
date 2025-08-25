@@ -58,6 +58,16 @@ module.exports = (sequelize) => {
     return bcrypt.compare(password, this.password_hash);
   };
 
+  User.associate = (models) => {
+    User.belongsToMany(models.Chat, {
+      through: models.ChatUser,
+      as: 'chats',
+      foreignKey: 'user_id'
+    });
+
+    User.hasMany(models.Message, { foreignKey: 'user_id', as: 'messages' });
+  };
+
   console.log('[MODEL] Атрибуты модели User:', Object.keys(User.rawAttributes));
 
   return User;

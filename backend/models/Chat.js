@@ -14,7 +14,7 @@ module.exports = (sequelize, DataTypes) => {
 
     Chat.associate = (models) => {
         Chat.belongsToMany(models.User, {
-            through: 'ChatUsers',
+            through: models.ChatUser,
             foreignKey: 'chat_id',
             as: 'participants'
         });

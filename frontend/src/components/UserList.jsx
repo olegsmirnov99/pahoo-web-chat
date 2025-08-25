@@ -14,7 +14,7 @@ const UserList = ({ show, onClose, onUserSelect }) => {
   }, [show])
 
   const filtered = users.filter(u =>
-    (u.name || '').toLowerCase().includes(query.toLowerCase())
+    (u.username || '').toLowerCase().includes(query.toLowerCase())
   )
 
   if (!show) return null
@@ -61,9 +61,9 @@ const UserList = ({ show, onClose, onUserSelect }) => {
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 marginRight: 10
               }}>
-                {(user.name || '?').charAt(0)}
+                {(user.username || '?').charAt(0)}
               </div>
-              <span>{user.name}</span>
+              <span>{user.username}</span>
             </li>
           ))}
           {filtered.length === 0 && (

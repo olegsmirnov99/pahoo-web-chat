@@ -7,6 +7,7 @@ const { validateRegister, validateLogin } = require('./middleware/validation');
 const authMiddleware = require('./middleware/auth');
 const chatRouter = require('./routes/chats');
 const profileRouter = require('./routes/profile');
+const usersRouter = require('./routes/users');
 
 const app = express();
 const PORT = process.env.PORT || 1111;
@@ -35,6 +36,7 @@ app.post('/login', validateLogin, authController.login);
 // Подключение роутеров
 app.use('/chats', authMiddleware, chatRouter);
 app.use('/profile', authMiddleware, profileRouter);
+app.use('/users', authMiddleware, usersRouter);
 
 // Базовый эндпоинт
 app.get('/', (req, res) => {
