@@ -2,7 +2,6 @@ const express = require('express');
 const { Chat, Message, User, ChatUser, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const authMiddleware = require('../middleware/auth');
-const { get } = require('./chats');
 const router = express.Router();
 
 Chat.prototype.addParticipants = async function(userIds, options = {}) {
@@ -34,10 +33,18 @@ router.get('/', authMiddleware, async (req, res) => {
             include: [
                 {
                     model: User,
+                    as: 'members',
+                    attributes: [],
+                    through: { attributes: [] },
+                    where: { id: req.user.id },
+                    required: true
+                },
+                {
+                    model: User,
                     as: 'participants',
                     attributes: ['id', 'username'],
                     through: { attributes: [] },
-                    where: { id: req.user.id } 
+                    required: false
                 },
                 {
                     model: Message,
@@ -46,12 +53,13 @@ router.get('/', authMiddleware, async (req, res) => {
                     order: [['timestamp', 'DESC']]
                 }
             ],
-            order: [['created_at', 'DESC']]
+            order: [['created_at', 'DESC']],
+            distinct: true
         });
 
         const chatsWithNames = chats.map(chat => {
             let name = getChatName(chat, req.user.id);
-
+            console.log(chat);
             return {
                 ...chat.toJSON(),
                 name
