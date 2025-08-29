@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import useChat from '../hooks/useChat'
 
-const ChatWindow = ({ activeChat }) => {
+const ChatWindow = ({ activeChat, onBack }) => {
   const [message, setMessage] = useState('')
   const { messages, sendMessage } = useChat(activeChat)
   const messagesEndRef = useRef(null)
@@ -18,12 +18,32 @@ const ChatWindow = ({ activeChat }) => {
     }
   }
 
+  if (!activeChat) {
+    return (
+      <main className="chat-window empty-state">
+        <i className="bx bx-conversation"></i>
+        <h3>Выберите чат</h3>
+      </main>
+    )
+  }
+
   return (
     <main className="chat-window">
+      <div className="chat-header">
+        {onBack && (
+          <button className="back-btn" onClick={onBack}>
+            <i className="bx bx-arrow-back"></i>
+          </button>
+        )}
+        <div className="header-info">
+          <h3>{activeChat.name}</h3>
+        </div>
+      </div>
+
       <div id="messages">
-        {messages.length === 0 && activeChat ? (
+        {messages.length === 0 ? (
           <div className="empty-state">
-            <i className='bx bx-chat'></i>
+            <i className="bx bx-chat"></i>
             <h3>Новый чат с {activeChat.name}</h3>
             <p>Напишите первое сообщение</p>
           </div>
@@ -48,10 +68,9 @@ const ChatWindow = ({ activeChat }) => {
           placeholder="Введите сообщение..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          disabled={!activeChat}
           required
         />
-        <button type="submit" disabled={!activeChat || !message.trim()}>
+        <button type="submit" disabled={!message.trim()}>
           Отправить
         </button>
       </form>
