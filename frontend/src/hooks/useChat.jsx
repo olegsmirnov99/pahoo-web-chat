@@ -17,13 +17,10 @@ const useChat = (activeChat) => {
       .catch(err => console.error('Ошибка загрузки сообщений:', err))
       .finally(() => setLoading(false))
 
-    // Connect socket when chat is active
     socket.connect()
 
-    // Join chat room
     socket.emit('join_chat', activeChat.id)
 
-    // Listen for new messages
     const handleNewMessage = (message) => {
       const formattedMessage = {
         id: message.id,
@@ -37,7 +34,6 @@ const useChat = (activeChat) => {
 
     socket.on('new_message', handleNewMessage)
 
-    // Cleanup on unmount or chat change
     return () => {
       socket.off('new_message', handleNewMessage)
       socket.disconnect()

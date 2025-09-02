@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from 'react'
 import api, { apiMethods } from "../services/api";
+import { socket } from "../socket";
 
 const AuthContext = createContext()
 
@@ -7,7 +8,6 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(
     localStorage.getItem('isAuthenticated') === 'true'
   )
-  const [user, setUser] = useState(null)
 
   const login = async (identifier, password) => {
     console.log('[AUTH] Попытка входа:', { identifier });
@@ -19,8 +19,11 @@ export const AuthProvider = ({ children }) => {
         console.log('[AUTH] Токен получен');
         localStorage.setItem('token', response.data.token);
         localStorage.setItem('isAuthenticated', 'true');
-        setUser(response.data.user);
         setIsAuthenticated(true);
+
+        socket.auth = { token: response.data.token };
+        socket.connect();
+
         return true;
       }
       return false;
@@ -33,7 +36,9 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('isAuthenticated');
-    setUser(null);
+
+    socket.disconnect();
+
     setIsAuthenticated(false);
   };
 
@@ -41,15 +46,11 @@ export const AuthProvider = ({ children }) => {
     const token = localStorage.getItem('token')
     if (token) {
       api.defaults.headers.common['Authorization'] = `Bearer ${token}`
-      // Load user profile
-      apiMethods.getProfile()
-        .then(response => setUser(response.data.user))
-        .catch(error => console.error('Failed to load user profile:', error))
     }
   }, [isAuthenticated])
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, user, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
       {children}
     </AuthContext.Provider>
   )
